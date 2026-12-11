@@ -6,6 +6,8 @@ Move exactly one matchstick to turn an incorrect equation into a correct one. Th
 
 ## Features
 
+- Background music: the supplied `火柴节拍 BGM.mp3` loops at 25% volume. More contains an independent Background music switch, enabled by default and saved locally. Playback begins after browser audio permission allows it (typically the first tap), pauses while hidden or during voice recognition, and can resume when returning. The soundtrack is included in the offline cache; production builds generate a new cache name from the Build ID.
+
 - Uses an offline generated puzzle book with nine structural difficulty groups.
 - Supports tap-to-select and drag-and-drop solving.
 - Successful tap, drag, and voice answers share visual feedback independently of sound: the placed match pulses, the equation briefly lights up, and a checkmark remains visible. New answers animate progress; finding all answers adds a short confetti celebration. Repeated answers retain confirmation without progress or confetti, and reduced-motion mode uses static feedback.
@@ -136,4 +138,3 @@ https://mario.studio/iMatchstick/
 MIT License.
 
 Copyright (c) Mario Studio 2026-2027
-

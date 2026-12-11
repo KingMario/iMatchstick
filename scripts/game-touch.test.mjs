@@ -367,6 +367,8 @@ function mount({
             };
           if (resolved === "components/matchstick/usePwaUpdate")
             return { usePwaUpdate: () => ({ status: "idle" }) };
+          if (resolved === "components/matchstick/useBackgroundMusic")
+            return { useBackgroundMusic: () => () => {} };
           if (
             [
               "lib/drag",

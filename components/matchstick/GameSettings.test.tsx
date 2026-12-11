@@ -24,6 +24,8 @@ function props(overrides: Partial<Props> = {}): Props {
     language: "en",
     timerEnabled: true,
     soundEnabled: false,
+    musicEnabled: true,
+    onMusicChange: noop,
     isPhone: true,
     dragHand: "left",
     stats: { solved: 3, streak: 2, bypassed: 1 },
@@ -94,7 +96,7 @@ describe("grouped settings", () => {
         const controls = elements(common.props.children as ReactNode);
         assert.equal(
           controls.filter((node) => node.props.type === "checkbox").length,
-          2,
+          3,
         );
         assert.equal(
           controls.filter((node) => node.props.type === "radio").length,
@@ -136,6 +138,7 @@ describe("grouped settings", () => {
             ...(isPhone ? [input.text.dragHand] : []),
             input.text.timer,
             input.text.sound,
+            input.text.music,
           ],
         );
         assert.deepEqual(
@@ -167,7 +170,7 @@ describe("grouped settings", () => {
           cell += wide ? 2 : 1;
           return placement;
         });
-        assert.deepEqual(placements.slice(-2), [
+        assert.deepEqual(placements.slice(-3, -1), [
           { row: 1, column: 0 },
           { row: 1, column: 1 },
         ]);
@@ -283,6 +286,7 @@ describe("grouped settings", () => {
       onLanguageChange: (value) => changes.push(value),
       onTimerChange: (value) => changes.push(value),
       onSoundChange: (value) => changes.push(value),
+      onMusicChange: (value) => changes.push(value),
       onDragHandChange: (value) => changes.push(value),
     });
     const common = find(
@@ -296,7 +300,7 @@ describe("grouped settings", () => {
     const checkboxes = nodes.filter((node) => node.props.type === "checkbox");
     assert.deepEqual(
       checkboxes.map((node) => node.props.checked),
-      [true, false],
+      [true, false, true],
     );
     (
       checkboxes[0].props.onChange as (event: {
@@ -309,12 +313,17 @@ describe("grouped settings", () => {
       }) => void
     )({ target: { checked: true } });
     const hands = nodes.filter((node) => node.props.type === "radio");
+    (
+      checkboxes[2].props.onChange as (event: {
+        target: { checked: boolean };
+      }) => void
+    )({ target: { checked: false } });
     assert.deepEqual(
       hands.map((node) => node.props.checked),
       [true, false],
     );
     (hands[1].props.onChange as () => void)();
-    assert.deepEqual(changes, ["zh", "en", false, true, "right"]);
+    assert.deepEqual(changes, ["zh", "en", false, true, false, "right"]);
   });
 });
 

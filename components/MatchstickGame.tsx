@@ -26,6 +26,7 @@ import { MatchstickArt } from "@/components/matchstick/MatchstickArt";
 import { MatchstickChar } from "@/components/matchstick/MatchstickChar";
 import { StatsBar } from "@/components/matchstick/StatsBar";
 import { SuccessConfetti } from "@/components/matchstick/SuccessConfetti";
+import { useBackgroundMusic } from "@/components/matchstick/useBackgroundMusic";
 import { usePwaUpdate } from "@/components/matchstick/usePwaUpdate";
 import { playApplause, pauseApplause } from "@/lib/audio";
 import {
@@ -166,6 +167,7 @@ export function MatchstickGame() {
   const [difficulty, setDifficulty] = useState<PuzzleDifficulty>("level0");
   const [timerEnabled, setTimerEnabled] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
+  const [musicEnabled, setMusicEnabled] = useState(true);
   const [dragHand, setDragHand] = useState<DragHand>("right");
   const [puzzle, setPuzzle] = useState<Puzzle>(initialPuzzle);
   const [displayExpression, setDisplayExpression] = useState(puzzle.expression);
@@ -222,6 +224,7 @@ export function MatchstickGame() {
   const applauseAudio = useRef<HTMLAudioElement | null>(null);
   const pendingApplause = useRef<VoiceSession | null>(null);
   const voiceSession = useRef<VoiceSession | null>(null);
+  const suspendMusic = useBackgroundMusic(mounted && musicEnabled);
   const voiceFeedbackActive = useRef(false);
   const equationRef = useRef<HTMLDivElement>(null);
   const gameHeaderRef = useRef<HTMLDivElement>(null);
@@ -290,6 +293,7 @@ export function MatchstickGame() {
       difficulty: "level0" as PuzzleDifficulty,
       timerEnabled: false,
       soundEnabled: true,
+      musicEnabled: true,
       dragHand: "right" as DragHand,
     });
     const savedDifficulty = normalizePuzzleDifficulty(savedSettings.difficulty);
@@ -298,6 +302,7 @@ export function MatchstickGame() {
     setDifficulty(savedDifficulty);
     setTimerEnabled(savedSettings.timerEnabled);
     setSoundEnabled(savedSettings.soundEnabled);
+    setMusicEnabled(savedSettings.musicEnabled !== false);
     setDragHand(savedSettings.dragHand === "left" ? "left" : "right");
     setStats(readJson(statsKey, initialStats));
 
@@ -448,9 +453,18 @@ export function MatchstickGame() {
       difficulty,
       timerEnabled,
       soundEnabled,
+      musicEnabled,
       dragHand,
     });
-  }, [difficulty, dragHand, language, mounted, soundEnabled, timerEnabled]);
+  }, [
+    difficulty,
+    dragHand,
+    language,
+    mounted,
+    musicEnabled,
+    soundEnabled,
+    timerEnabled,
+  ]);
 
   useEffect(() => {
     if (
@@ -728,6 +742,7 @@ export function MatchstickGame() {
           });
           if (voiceSession.current !== session) return;
           voiceSession.current = null;
+          suspendMusic(false);
           if (pendingApplause.current === session) {
             pendingApplause.current = null;
             applauseAudio.current = playApplause(applauseAudio.current);
@@ -810,6 +825,7 @@ export function MatchstickGame() {
       },
     );
     voiceSession.current = session;
+    suspendMusic(true);
     session.start();
   }
 
@@ -1578,6 +1594,8 @@ export function MatchstickGame() {
             language={language}
             timerEnabled={timerEnabled}
             soundEnabled={soundEnabled}
+            musicEnabled={musicEnabled}
+            onMusicChange={setMusicEnabled}
             dragHand={dragHand}
             onDragHandChange={setDragHand}
             stats={stats}

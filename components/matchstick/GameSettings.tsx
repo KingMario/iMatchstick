@@ -19,6 +19,8 @@ type GameSettingsProps = {
   language: Language;
   timerEnabled: boolean;
   soundEnabled: boolean;
+  musicEnabled: boolean;
+  onMusicChange: (enabled: boolean) => void;
   isPhone: boolean;
   dragHand: DragHand;
   onDragHandChange: (hand: DragHand) => void;
@@ -41,6 +43,8 @@ export function GameSettings({
   language,
   timerEnabled,
   soundEnabled,
+  musicEnabled,
+  onMusicChange,
   isPhone,
   dragHand,
   onDragHandChange,
@@ -135,6 +139,14 @@ export function GameSettings({
             type="checkbox"
             checked={soundEnabled}
             onChange={(event) => onSoundChange(event.target.checked)}
+          />
+        </label>
+        <label className="settings-row">
+          <span>{text.music}</span>
+          <input
+            type="checkbox"
+            checked={musicEnabled}
+            onChange={(event) => onMusicChange(event.target.checked)}
           />
         </label>
       </div>

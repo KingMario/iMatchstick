@@ -12,6 +12,7 @@ const APP_SHELL = [
   "./icons/favicon.ico?v=1f17e484b41f",
   "./icons/icon-maskable-512.png?v=922c9a38d081",
   "./hurrah.mp3",
+  "./matchstick-beat.mp3",
   "./matchsticks/empty_h.png",
   "./matchsticks/empty_v.png",
 ];
